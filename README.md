@@ -282,3 +282,27 @@ The message-analysis API now includes a separate rule-based `risk_assessment` al
 The independent assessment does not overwrite the ML label. Low-specificity signals such as a URL, payment term, KYC mention or urgency alone do not create a high-concern result. Rules are English-oriented and provisional; they do not prove fraud, verify a sender or inspect a URL. Unsupported-language and protective-warning cases remain `needs_review`.
 
 Implementation and safety boundaries are documented in [docs/SAFE_MESSAGE_ASSESSMENT.md](docs/SAFE_MESSAGE_ASSESSMENT.md). The new tests are committed but still require local verification with `python -m pytest -q` from `backend/`.
+
+
+## UPI Intent–Action Mismatch Guard (new prototype)
+
+The API includes a narrow, advisory endpoint:
+
+    POST /v1/upi/intent-check
+
+It asks the user to state their intended action (`receive_money`, `make_payment`, or `not_sure`) and compares that intent with payment actions requested in the supplied text. For example, a message claiming that a refund will be received but asking the user to enter a UPI PIN or approve a collect request is flagged as an intent/action mismatch.
+
+This feature is user-triggered and text-only. It does not read a live UPI screen, inspect a QR code, verify the payee or amount, access bank data, block a payment, or prove fraud. A QR-related mismatch is given a lower advisory level than a request to authorise a payment. A matching intent is not a safety guarantee.
+
+Example request:
+
+```json
+{
+  "message": "To receive your refund, enter your UPI PIN immediately.",
+  "user_intent": "receive_money"
+}
+```
+
+Allowed `user_intent` values: `receive_money`, `make_payment`, `not_sure`.
+
+The response includes an assessment, concern level, detected action codes, explanation, safe next step, limitations and official source links. This is a focused prototype of an intent-versus-request consistency check; it is not claimed to be globally unique or a replacement for existing scam-protection services.
