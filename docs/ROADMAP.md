@@ -432,3 +432,12 @@ The response uses non-probabilistic concern levels (`high`, `elevated`, `limited
 Added `backend/tests/test_risk_assessment.py` for known scam-shaped synthetic cases, benign lookalikes, low-specificity signals, unsupported-language abstention and message/URL non-echo. Added detector integration coverage proving the ML prediction remains unchanged even when the separate evidence layer reports high concern.
 
 No model training, model artifact, Mendeley split, original test partition or benchmark-v1 labels were changed. The code and docs are committed, but no claim is made that the new tests have passed on the user's local machine. Next acceptance step: pull `main`, run the full backend suite, fix any failures, then inspect the new `risk_assessment` response using synthetic examples in Swagger.
+
+
+## 29 November 2026 — UPI Intent–Action Mismatch Guard prototype
+
+Added a small user-triggered endpoint at `POST /v1/upi/intent-check`. The user selects whether they are trying to receive money, make a payment or are unsure; the endpoint checks the supplied text for a conflicting action request such as UPI PIN entry or collect-request approval to receive a refund. QR-to-receive language produces an elevated advisory rather than the highest concern level.
+
+This is a narrow decision-support feature, not a claim of a novel global fraud-detection algorithm. Existing products already provide broad pre-action scam checks. The intended distinction is to make the user's stated money-flow intent an explicit input and test it against the action requested in the message.
+
+The endpoint does not inspect live UPI screens, verify QR destinations/payees/amounts, access bank systems, block payments or prove fraud. Added unit tests for PIN requests, collect requests, QR-to-receive instructions, expected payments, protective warnings and invalid inputs. Local test execution is pending.
